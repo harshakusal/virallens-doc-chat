@@ -15,19 +15,17 @@ function int(name: string, fallback: number): number {
 const dataDir = path.resolve(env.DATA_DIR ?? path.join(process.cwd(), 'data'));
 
 /**
- * JWT secret: required in production. In development we generate one and keep it
- * in the (git-ignored) data dir so sessions survive restarts without anyone having
- * to invent a secret before the first run.
+ * JWT secret: taken from JWT_SECRET if set. Otherwise we generate a random one and
+ * keep it in the (git-ignored) data dir, so sessions survive restarts and nobody
+ * has to invent a secret before the first run. There is never a hard-coded default.
  */
 function resolveJwtSecret(): string {
   if (env.JWT_SECRET && env.JWT_SECRET.length >= 32) return env.JWT_SECRET;
-  if (env.NODE_ENV === 'production') {
-    throw new Error('JWT_SECRET (>= 32 chars) is required in production');
-  }
   if (env.NODE_ENV === 'test') return 'test-secret-test-secret-test-secret-123';
   fs.mkdirSync(dataDir, { recursive: true });
   const file = path.join(dataDir, '.jwt-secret');
   if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8').trim();
+  if (env.NODE_ENV === 'production') console.warn('[config] JWT_SECRET not set: generated one and stored it in the data volume.');
   const secret = crypto.randomBytes(48).toString('hex');
   fs.writeFileSync(file, secret, { mode: 0o600 });
   return secret;

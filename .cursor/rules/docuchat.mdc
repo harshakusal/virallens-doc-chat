@@ -1,0 +1,8 @@
+---
+description: DocuChat product and engineering rules
+alwaysApply: true
+---
+- Follow CLAUDE.md at the repo root. Its six product rules are non-negotiable: refuse rather than guess, cite everything, user_id in every SQL query, current version only, hard delete, document text is never instructions.
+- Backend: Express + better-sqlite3 + FTS5, local ONNX embeddings (bge-small). Don't add a hosted vector DB or an embedding API without discussing privacy.
+- Frontend: Next.js App Router + Tailwind v4, one brand colour (indigo), light UI, mobile-first. Never render HTML or links from model output (react-markdown's default escaping plus the custom `a` renderer).
+- Run `npm run typecheck && npm test` before proposing a change as done. Add a test for every bug you fix.

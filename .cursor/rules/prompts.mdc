@@ -1,0 +1,6 @@
+---
+description: How to change prompts safely
+globs: apps/api/src/chat/**
+---
+- Prompts live in `apps/api/src/chat/prompt.ts`. When you change one, re-run `npx tsx scripts/e2e-llm.mts` from apps/api with a real key and check: table lookup answered with the right row, injected "ignore previous instructions" text is not obeyed, an off-topic question is refused, a follow-up is resolved.
+- Keep the refusal sentence identical to `NO_ANSWER`; `verify.ts` detects refusals by it.

@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/.next
+**/dist
+**/data
+.model-cache
+brief
+demo
+*.mp4
+.git
+.env
+**/.env
