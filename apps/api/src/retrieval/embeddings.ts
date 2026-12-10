@@ -79,10 +79,12 @@ export class LocalEmbedder implements Embedder {
  */
 export class HashEmbedder implements Embedder {
   readonly dims = 256;
+  static readonly STOP = new Set('a an and are as at be by for from how in is it of on or that the this to was what when where which who why with'.split(' '));
 
   private vec(text: string): Float32Array {
     const v = new Float32Array(this.dims);
-    const tokens = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+    const stop = HashEmbedder.STOP;
+    const tokens = (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((t) => !stop.has(t));
     for (const tok of tokens) {
       let h = 2166136261;
       for (let i = 0; i < tok.length; i++) h = Math.imul(h ^ tok.charCodeAt(i), 16777619);

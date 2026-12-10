@@ -128,9 +128,19 @@ export class ChatService {
     return id;
   }
 
+  /**
+   * Relevance gate. Absolute floor (calibrated for bge-small: relevant passages score
+   * ~0.65-0.85, unrelated ones ~0.30-0.54) plus a relative cut so weak passages
+   * don't dilute the prompt when a strong one exists. Exact keyword hits get a
+   * little slack because embeddings blur identifiers and numbers.
+   */
   private gate(chunks: RetrievedChunk[]): RetrievedChunk[] {
     const min = config.retrieval.minSimilarity;
-    return chunks.filter((c) => c.similarity >= min || (c.keywordRank !== null && c.keywordRank <= 3 && c.similarity >= min - 0.08));
+    const passes = (c: RetrievedChunk) =>
+      c.similarity >= min || (c.keywordRank !== null && c.keywordRank <= 3 && c.similarity >= min - 0.08);
+    const kept = chunks.filter(passes);
+    const best = Math.max(0, ...kept.map((c) => c.similarity));
+    return kept.filter((c) => c.similarity >= best - 0.2 || (c.keywordRank !== null && c.keywordRank <= 2));
   }
 
   async ask(userId: string, conversationId: string, question: string, documentIds: string[] | undefined, ev: AskEvents = {}) {

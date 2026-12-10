@@ -50,6 +50,11 @@ export const config = {
     apiKey: env.LLM_API_KEY ?? env.OPENROUTER_API_KEY ?? env.OPENAI_API_KEY ?? '',
     model: env.LLM_MODEL ?? 'google/gemma-4-31b-it:free',
     timeoutMs: int('LLM_TIMEOUT_MS', 90_000),
+    // Tried in order when the primary model is rate-limited or down.
+    fallbackModels: (env.LLM_FALLBACK_MODELS ?? 'google/gemma-4-26b-a4b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
   },
   embeddings: {
     // "local" = on-device ONNX model (document text never leaves the server); "hash" = tests only

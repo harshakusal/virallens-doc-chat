@@ -115,5 +115,11 @@ export function openDb(file: string): DB {
   db.pragma('secure_delete = ON');
   db.pragma('busy_timeout = 5000');
   db.exec(SCHEMA);
+  // Make FTS5 deletes remove tokens from the index immediately (SQLite >= 3.42).
+  try {
+    db.prepare(`INSERT INTO chunks_fts(chunks_fts, rank) VALUES('secure-delete', 1)`).run();
+  } catch {
+    /* older SQLite: tokens are dropped on the next merge instead */
+  }
   return db;
 }

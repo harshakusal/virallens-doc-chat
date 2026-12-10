@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import multer from 'multer';
 import { z } from 'zod';
 import type { ChatService } from './chat/service.js';
@@ -7,7 +7,7 @@ import { config } from './config.js';
 import type { DocumentService } from './documents/service.js';
 import { ah, HttpError } from './lib/util.js';
 
-const userKey = (req: { userId?: string; ip?: string }) => req.userId ?? req.ip ?? 'anon';
+const userKey = (req: { userId?: string; ip?: string }) => req.userId ?? ipKeyGenerator(req.ip ?? '0.0.0.0');
 
 export function documentsRouter(docs: DocumentService): Router {
   const r = Router();
